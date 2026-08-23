@@ -1,0 +1,193 @@
+@import 'tailwindcss';
+
+/* ============================================================
+   Design tokens — lihat design-system.md
+   Aksen: cobalt #2E5FE8 (light) / #6E92F5 (dark, agar kontras aman)
+   ============================================================ */
+
+:root {
+  --accent-color: #2e5fe8;
+
+  --bg: #fbfbf9;
+  --bg-subtle: #f2f2ef;
+  --surface: #ffffff;
+  --text: #14161a;
+  --text-muted: #5c6169;
+  --text-faint: #8b9096;
+  --border: #e2e2dd;
+  --border-strong: #c9c9c2;
+  --accent: var(--accent-color);
+  --accent-quiet: color-mix(in srgb, var(--accent-color) 10%, transparent);
+}
+
+/* dark — default mengikuti sistem, kecuali user memilih light */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --accent-color: #6e92f5;
+    --bg: #0c0d0f;
+    --bg-subtle: #14161a;
+    --surface: #16181c;
+    --text: #edeeec;
+    --text-muted: #9ba1a8;
+    --text-faint: #6b7178;
+    --border: #23262b;
+    --border-strong: #33373d;
+  }
+}
+
+/* dark — dipilih eksplisit lewat toggle (menang di dua arah) */
+:root[data-theme='dark'] {
+  --accent-color: #6e92f5;
+  --bg: #0c0d0f;
+  --bg-subtle: #14161a;
+  --surface: #16181c;
+  --text: #edeeec;
+  --text-muted: #9ba1a8;
+  --text-faint: #6b7178;
+  --border: #23262b;
+  --border-strong: #33373d;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-quiet: var(--accent-quiet);
+
+  --font-sans: var(--font-sans-stack);
+  --font-mono: var(--font-mono-stack);
+
+  --spacing-section: 6rem;
+}
+
+/* ------------------------------------------------------------
+   Base
+   ------------------------------------------------------------ */
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans-stack);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------
+   Type scale — rasio ~1.333, di-clamp untuk responsif
+   ------------------------------------------------------------ */
+
+.t-display {
+  font-size: clamp(2.75rem, 7vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+
+.t-h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+.t-h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+
+.t-h3 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+
+.t-lead {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* Mono hanya untuk metadata — bukan untuk paragraf. */
+.t-mono {
+  font-family: var(--font-mono-stack);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.t-mono-num {
+  font-family: var(--font-mono-stack);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Kolom teks tidak boleh melebar penuh. */
+.measure {
+  max-width: 68ch;
+}
+
+/* ------------------------------------------------------------
+   Motion — anggaran kecil, sekali jalan
+   ------------------------------------------------------------ */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal[data-shown='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
