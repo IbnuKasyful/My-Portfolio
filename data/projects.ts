@@ -81,7 +81,10 @@ export const featuredProjects: Project[] = [
     role: 'PHP developer, one of two developers on the plugin',
     teamNote:
       'A two-developer plugin. Contributed 53 commits to a ~10MB PHP codebase.',
-    screensWithheld: 'Screens withheld: proprietary internal product.',
+    // Checkout adalah satu-satunya permukaan plugin yang memang publik;
+    // sisanya (admin, order management, konfigurasi payment) tidak dipublikasikan.
+    screensWithheld:
+      "One screen shown: the storefront checkout of a live store running the plugin, with the client's branding masked. Admin, order management, and payment configuration screens withheld: proprietary internal product.",
     repoPrivate: true,
 
     problem:
@@ -143,7 +146,20 @@ export const featuredProjects: Project[] = [
       'PHPCS',
       'Elementor API',
     ],
-    images: [], // TODO
+    cover: {
+      src: '/img/yourpropfirm-woocommerce-plugin-hero.webp',
+      width: 1600,
+      height: 1000,
+      alt: 'Checkout page of a live prop-firm storefront running the plugin',
+    },
+    fullShot: {
+      src: '/img/yourpropfirm-woocommerce-plugin-full.webp',
+      width: 1100,
+      height: 1137,
+      alt: 'Program registration checkout: evaluation and account selection, add-ons, billing details, and an order summary with coupon and payment method',
+    },
+    thumb: '/img/yourpropfirm-woocommerce-plugin-thumb.webp',
+    images: [],
   },
 
   {
@@ -275,6 +291,19 @@ export const featuredProjects: Project[] = [
       'Cloudflare Workers',
       'OpenNext',
     ],
+    cover: {
+      src: '/img/smk-cbm-web-hero.webp',
+      width: 1600,
+      height: 1000,
+      alt: 'SMK Citra Bangsa Mandiri home page',
+    },
+    fullShot: {
+      src: '/img/smk-cbm-web-full.webp',
+      width: 1100,
+      height: 5875,
+      alt: 'SMK Citra Bangsa Mandiri home page, full page',
+    },
+    thumb: '/img/smk-cbm-web-thumb.webp',
     images: [],
   },
 

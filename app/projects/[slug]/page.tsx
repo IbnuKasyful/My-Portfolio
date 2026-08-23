@@ -228,6 +228,13 @@ export default async function ProjectPage({ params }: Params) {
           <section className="border-t border-line py-10 sm:py-14">
             <p className="t-mono text-faint">Screens</p>
 
+            {/* Sebagian project hanya boleh menampilkan sebagian permukaannya.
+                Catatannya ikut dirender di sini supaya yang absen tetap
+                terbaca sebagai keputusan, bukan kelalaian. */}
+            {project.screensWithheld ? (
+              <p className="measure mt-4 text-muted">{project.screensWithheld}</p>
+            ) : null}
+
             <div className="mt-8 space-y-10">
               {project.fullShot ? (
                 <BrowserFrame

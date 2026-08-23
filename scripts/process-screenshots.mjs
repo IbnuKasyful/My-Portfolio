@@ -3,7 +3,8 @@
 //   -full.webp   full-page, 1100w           -> ditampilkan di frame scrollable
 //   -thumb.webp  crop atas, 640w            -> baris arsip
 //
-// Jalankan: node scripts/process-screenshots.mjs
+// Jalankan: node scripts/process-screenshots.mjs            (semua)
+//           node scripts/process-screenshots.mjs smk-cbm-web  (slug tertentu saja)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +26,10 @@ const MAP = {
   'Northvale Accounting.png': 'northvale-accounting',
   'Notaris Nisa Sabrina.png': 'notaris-nissa-sabrina',
   'ReniAssist.png': 'reni-assist',
+  'SMK Citra Bangsa Mandiri Purwokerto.png': 'smk-cbm-web',
+  // Checkout storefront live yang berjalan di atas plugin. Layar admin
+  // tetap tidak dipublikasikan (lihat screensWithheld di projects.ts).
+  'YPF Plugin.png': 'yourpropfirm-woocommerce-plugin',
   // Situs live sekarang bukan hasil kerja Ibnu lagi, jadi screenshot ini
   // adalah arsip build miliknya (Okt 2025) dan tidak ditautkan ke live URL.
   'Miftahul Jannah Akbar.png': 'miftahul-jannah-akbar',
@@ -33,35 +38,64 @@ const MAP = {
 
 const HERO_CROP = 1200; // tinggi viewport yang diambil dari atas
 
+// Region yang diblur sebelum screenshot diturunkan. Dipakai untuk menyamarkan
+// brand pihak ketiga: yang relevan bagi portfolio adalah mekanik halamannya,
+// bukan logo kliennya. Koordinat dalam piksel sumber (1920w).
+const MASKS = {
+  'yourpropfirm-woocommerce-plugin': [
+    { left: 806, top: 48, width: 306, height: 96 }, // logo storefront klien
+  ],
+};
+
+// Mengembalikan path sumber apa adanya, atau buffer PNG yang region-nya sudah
+// diblur bila slug ini punya MASKS.
+async function loadSource(src, slug) {
+  const regions = MASKS[slug];
+  if (!regions?.length) return src;
+
+  const overlays = await Promise.all(
+    regions.map(async (r) => ({
+      input: await sharp(src).extract(r).blur(18).toBuffer(),
+      left: r.left,
+      top: r.top,
+    })),
+  );
+
+  return sharp(src).composite(overlays).png().toBuffer();
+}
+
 fs.mkdirSync(OUT, { recursive: true });
 
+const only = process.argv.slice(2);
 const rows = [];
 
 for (const [file, slug] of Object.entries(MAP)) {
+  if (only.length && !only.includes(slug)) continue;
   const src = path.join(SRC, file);
   if (!fs.existsSync(src)) {
     console.warn(`SKIP (tidak ada): ${file}`);
     continue;
   }
 
-  const meta = await sharp(src).metadata();
+  const input = await loadSource(src, slug);
+  const meta = await sharp(input).metadata();
   const cropHeight = Math.min(HERO_CROP, meta.height);
 
   const hero = path.join(OUT, `${slug}-hero.webp`);
-  await sharp(src)
+  await sharp(input)
     .extract({ left: 0, top: 0, width: meta.width, height: cropHeight })
     .resize({ width: 1600, withoutEnlargement: true })
     .webp({ quality: 80 })
     .toFile(hero);
 
   const full = path.join(OUT, `${slug}-full.webp`);
-  await sharp(src)
+  await sharp(input)
     .resize({ width: 1100, withoutEnlargement: true })
     .webp({ quality: 72 })
     .toFile(full);
 
   const thumb = path.join(OUT, `${slug}-thumb.webp`);
-  await sharp(src)
+  await sharp(input)
     .extract({ left: 0, top: 0, width: meta.width, height: cropHeight })
     .resize({ width: 640, withoutEnlargement: true })
     .webp({ quality: 76 })
